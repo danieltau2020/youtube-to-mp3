@@ -52,14 +52,32 @@ export async function getMp3DownloadLink(videoId) {
   }
 
   const data = await response.json();
+  
+  // Debug: Log the actual response structure
+  console.log('API Response:', data);
 
-  if (data.status !== 'success' || !data.link) {
-    throw new Error(data.msg || 'Failed to get download link');
+  // Handle different response structures from various YouTube MP3 APIs
+  // Some APIs return: { status: 'success', link: '...', title: '...' }
+  // Others return: { status: 'ok', vid: '...', title: '...', link: '...' }
+  // Others return: { title: '...', link: '...' } directly
+  
+  const downloadLink = data.link || data.url || data.download_url || data.dlink;
+  const title = data.title || data.name || 'YouTube Video';
+  const duration = data.duration || data.length || 'Unknown';
+  const fileSize = data.filesize || data.size || data.file_size || 'Unknown';
+
+  if (!downloadLink) {
+    // If no link found, check if it's an error
+    if (data.status === 'error' || data.error) {
+      throw new Error(data.msg || data.message || data.error || 'Failed to get download link');
+    }
+    throw new Error('No download link found in API response. Please try a different video.');
   }
 
   return {
-    title: data.title || 'YouTube Video',
-    link: data.link,
-    duration: data.duration || 'Unknown',
+    title,
+    link: downloadLink,
+    duration,
+    fileSize,
   };
 }

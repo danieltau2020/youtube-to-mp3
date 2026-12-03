@@ -24,9 +24,24 @@ function Converter() {
       const data = await getMp3DownloadLink(videoId);
       setResult(data);
     } catch (err) {
+      console.error('Conversion error:', err);
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDownload = () => {
+    if (result && result.link) {
+      // Create a temporary anchor element to trigger download
+      const link = document.createElement('a');
+      link.href = result.link;
+      link.download = `${result.title}.mp3`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
 
@@ -74,25 +89,33 @@ function Converter() {
           </button>
         </div>
 
-        {error && <div className="error-message">❌ {error}</div>}
+        {error && (
+          <div className="error-message">
+            <span className="error-icon">❌</span>
+            <span>{error}</span>
+          </div>
+        )}
 
         {result && (
           <div className="result-card">
             <div className="result-icon">🎵</div>
             <h3 className="result-title">{result.title}</h3>
-            <p className="result-duration">Duration: {result.duration}</p>
-            <a
-              href={result.link}
+            <div className="result-meta">
+              <span className="meta-item">⏱️ {result.duration}</span>
+              {result.fileSize && result.fileSize !== 'Unknown' && (
+                <span className="meta-item">📦 {result.fileSize}</span>
+              )}
+            </div>
+            <button
+              type="button"
               className="download-btn"
-              download
-              target="_blank"
-              rel="noopener noreferrer"
+              onClick={handleDownload}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
               </svg>
               Download MP3
-            </a>
+            </button>
             <button type="button" className="reset-btn" onClick={handleReset}>
               Convert Another
             </button>
