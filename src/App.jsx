@@ -25,7 +25,7 @@ function App() {
 
       <footer className="app-footer">
         <p>
-          ⚠️ For educational purposes only. Respect copyright and YouTube's Terms of Service.
+          ⚠️ Respect copyright and YouTube's Terms of Service.
         </p>
       </footer>
     </div>
